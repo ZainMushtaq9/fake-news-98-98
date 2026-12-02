@@ -1,0 +1,3 @@
+model,roc_auc
+Logistic Regression,0.9987985178207264
+MultinomialNB,0.9812928250458632

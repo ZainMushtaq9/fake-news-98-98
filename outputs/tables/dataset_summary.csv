@@ -1,0 +1,5 @@
+,text_len_chars,text_len_chars,text_len_chars,text_len_chars,text_len_chars,text_len_chars,text_len_chars,text_len_chars,title_len_chars,title_len_chars,title_len_chars,title_len_chars,title_len_chars,title_len_chars,title_len_chars,title_len_chars
+,count,mean,std,min,25%,50%,75%,max,count,mean,std,min,25%,50%,75%,max
+label,,,,,,,,,,,,,,,,
+fake,23481.0,2547.4,2532.9,1.0,1433.0,2166.0,3032.0,51794.0,23481.0,94.2,27.2,8.0,77.0,90.0,105.0,286.0
+real,21417.0,2383.3,1684.8,1.0,914.0,2222.0,3237.0,29781.0,21417.0,64.7,9.2,26.0,59.0,64.0,70.0,133.0
