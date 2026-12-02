@@ -1,0 +1,11 @@
+Best model: Logistic Regression
+Test accuracy: 0.9883 (8875/8980)
+Test size n=8980
+MultinomialNB accuracy: 0.9315
+Logistic Regression accuracy: 0.9883
+Precision (macro): 0.9882
+Recall (macro): 0.9884
+F1 (macro): 0.9883
+Dummy majority-class accuracy: 0.5227
+MultinomialNB 5-fold CV accuracy (train): 0.9354 std 0.0039
+Split: 80/20, seed 0. TF-IDF fitted on the training set only. LSTM part not run (no GPU).
