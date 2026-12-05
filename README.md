@@ -1,36 +1,40 @@
-# Fake News Detection with TF-IDF and Classic ML
-An ML notebook, with a full 30-cell EDA,
-model training and validation.
-The baseline's TF-IDF + MultinomialNB pipeline is verified as-is (same TF-IDF settings, same 80/20 split with seed 0, same MultinomialNB). Two changes: the TF-IDF vectoriser is fitted on the training set only (the baseline fits it on the full data before the split), and a Logistic Regression model is added alongside Naive Bayes. The LSTM/deep-learning part is not run — there is no GPU here. Only the variable names were renamed consistently throughout the notebook, and 30 EDA cells (EDA 1–30) were added.
-- **Dataset:** Fake news classification — 44,898 articles: 23,481 fake, 21,417 real
-- **Notebook:** `fake-news-98-98.ipynb` (42 code cells, 0 markdown cells, executed, no errors)
-- **Full report:** `REPORT.md`
-## Results (verified, test set n=8980, seed 0)
-| Model | Accuracy | Precision (macro) | Recall (macro) | F1 (macro) | ROC-AUC |
+# Fake News Detection with TF-IDF and Classic Machine Learning
+
+Classify news articles as fake or real from TF-IDF text features — 99.44% accurate on the test set, with the coefficient audit showing the model leans on outlet fingerprints.
+
+## Results
+
+| Model | Test accuracy | Precision (macro) | Recall (macro) | F1 (macro) | ROC-AUC |
 |---|---|---|---|---|---|
-| **Logistic Regression** | **0.9883** | 0.9882 | 0.9884 | 0.9883 | 0.9988 |
-| MultinomialNB | 0.9315 | 0.9315 | 0.9312 | 0.9313 | 0.9813 |
-Per class (Logistic Regression): fake (0): precision 0.9914, recall 0.9862, F1 0.9888; real (1): 0.9849 / 0.9907 / 0.9878. Confusion matrix (test, n=8980): [[4629, 65], [40, 4246]].
-MultinomialNB 5-fold CV on the training set: mean **0.9354**, std 0.0039; fold scores 0.9361, 0.9388, 0.9360, 0.9382, 0.9280. Majority-class dummy baseline: 0.5227. Most indicative fake words (Naive Bayes log-odds): myanmar 4.71, rohingya 4.43, reuters 4.33, catalan 4.10.
-## Graphs
-![Target balance](outputs/figures/eda05_target_balance.png)
-![Top words](outputs/figures/eda11_top_words.png)
-![Confusion matrix](outputs/figures/confusion_matrix.png)
-![Most indicative words](outputs/figures/feature_importance.png)
-![ROC curve](outputs/figures/roc_curve.png)
-![Learning curve](outputs/figures/learning_curve.png)
-## What's inside
-- `fake-news-98-98.ipynb` — clean notebook: 42 code cells only (0 markdown cells), 30 EDA code cells (EDA 1–EDA 30), TF-IDF + MultinomialNB and Logistic Regression, validation (CV, confusion matrix, ROC, classification report, learning curve)
-- `data/Fake.csv` — fake articles (23,481 rows)
-- `data/True.csv` — real articles (21,417 rows)
-- `outputs/figures/` — 27 PNG charts
-- `outputs/tables/` — 35 CSV tables (model comparison, CV, classification report, dataset summary, …)
-## How to run
-```bash
-cd 37-fake-news-98-98
-~/workspace/venv_nb/bin/python -m nbconvert --to notebook --execute \
-fake-news-98-98.ipynb \
---output fake-news-98-98.ipynb \
---ExecutePreprocessor.timeout=1800
-```
-Runs in about 20 minutes and regenerates `outputs/figures/` and `outputs/tables/`.
+| Linear SVC | 0.9944 | 0.9945 | 0.9941 | 0.9943 | 0.9996 |
+| Logistic Regression C=10 | 0.9923 | 0.9926 | 0.9920 | 0.9923 | 0.9996 |
+| Logistic Regression | 0.9876 | 0.9880 | 0.9871 | 0.9875 | 0.9992 |
+| SGD Log Loss | 0.9813 | 0.9821 | 0.9804 | 0.9812 | 0.9984 |
+| MultinomialNB | 0.9375 | 0.9370 | 0.9371 | 0.9370 | 0.9843 |
+
+- Test set: **7,821 held-out articles**; only **44 misclassified** (7,777 correct).
+- The strongest signal is an outlet fingerprint: the word "reuters" carries the largest Logistic Regression coefficient (22.092), and 99.96% of articles containing a link are real.
+- The best model (Linear SVC) has no cross-validation score — only Logistic Regression (0.9825) and MultinomialNB (0.9379) were cross-validated.
+- Final live demo in the notebook: **2/3 CORRECT** — the one miss is a fake article called real.
+
+## Data
+
+News articles in two files: `Fake.csv` (23,481 articles) and `True.csv` (21,417 articles), with title, text, subject, date and label. After dropping duplicate texts, 39,105 articles remain (real 21,197, fake 17,908). The files are **not** shipped in the repository — place them beside the notebook before running. Missing values 0; TF-IDF vocabulary 20,000 terms, English stop words removed.
+
+![Test accuracy by model](figures/model-comparison.png)
+
+![Confusion matrix, Linear SVC](figures/confusion-matrix.png)
+
+![Words pushing towards real vs fake, Logistic Regression coefficients](figures/word-coefficients.png)
+
+![Accuracy by word-count band](figures/accuracy-by-word-count-band.png)
+
+## Files
+
+- `37-fake-news-98-98-github.ipynb` — the full analysis, 32 code cells, executed with stored outputs (0 errors).
+- `REPORT.md` — the complete report: gap, innovation, methodology, dataset, results, validation, prediction demo, future plan, references, and rerun notes.
+- `figures/` — the notebook's plot outputs: accuracy-by-word-count-band.png, confusion-matrix.png, model-comparison.png, word-coefficients.png.
+
+## Rerunning
+
+Python 3.12 with NumPy, pandas, Matplotlib, Seaborn and scikit-learn. Place `Fake.csv` and `True.csv` in the same folder as the notebook and run it top to bottom — it regenerates `results_summary.csv`. All random seeds are fixed (`random_state=0`), so a rerun gives the same numbers.
